@@ -18,7 +18,7 @@ TEXTO = "#F5F1E7"
 LIMA = "#D7FF51"
 NEGRO = "#15170D"
 
-CATEGORIAS = ("Todos", "Computadoras", "Audio", "Monitores", "Accesorios")
+CATEGORIAS = ("Todos", "Computadoras", "Componentes", "Consolas", "Audio", "Monitores", "Accesorios")
 DESTINO_CATALOGO = ft.ScrollKey("catalogo")
 INFORMACION = {
     "Mi cuenta": "El inicio de sesión se habilitará en una etapa posterior.",
@@ -183,7 +183,7 @@ def estilo_categoria(activa):
     )
 
 
-def catalogo(orden, categorias, cuadricula, aviso, titulo):
+def catalogo(orden, categorias, cuadricula, aviso, titulo, cantidad_productos):
     return ft.Column(
         key=DESTINO_CATALOGO,
         spacing=16,
@@ -194,7 +194,7 @@ def catalogo(orden, categorias, cuadricula, aviso, titulo):
                 wrap=True,
                 run_spacing=8,
                 controls=[
-                    titulo,
+                    ft.Column(spacing=3, controls=[titulo, cantidad_productos]),
                     orden,
                 ],
             ),
@@ -277,6 +277,10 @@ def mostrar_tienda(page: ft.Page):
         cuadricula.visible = bool(visibles)
         sin_resultados.visible = not visibles
         titulo_catalogo.value = "Ofertas" if solo_ofertas else "Catálogo"
+        cantidad = len(visibles)
+        unidad = "producto" if cantidad == 1 else "productos"
+        cantidad_productos.value = f"{cantidad} {unidad}"
+        cantidad_productos.visible = bool(visibles)
         for boton in botones_categoria:
             boton.style = estilo_categoria(boton.data == categoria_activa)
 
@@ -381,6 +385,7 @@ def mostrar_tienda(page: ft.Page):
         for categoria in CATEGORIAS
     ]
     titulo_catalogo = ft.Text(size=44, weight=ft.FontWeight.W_900)
+    cantidad_productos = ft.Text(size=15, color=TEXTO)
     sin_resultados = ft.Text("No se encontraron productos", size=16)
     cuadricula = ft.ResponsiveRow(spacing=14, run_spacing=14)
     contador = ft.Text(size=14)
@@ -417,14 +422,14 @@ def mostrar_tienda(page: ft.Page):
     abrir_cuenta = partial(mostrar_informacion, "Mi cuenta")
     contenido = ft.Column(
         spacing=25,
-        scroll=ft.ScrollMode.AUTO,
+        scroll=ft.ScrollMode.ALWAYS,
         controls=[
             ft.Container(
                 padding=ft.Padding.only(top=20),
                 content=encabezado(buscador, contador, abrir_catalogo, abrir_ofertas, abrir_cuenta, abrir_carrito),
             ),
             banner(abrir_catalogo),
-            catalogo(orden, botones_categoria, cuadricula, sin_resultados, titulo_catalogo),
+            catalogo(orden, botones_categoria, cuadricula, sin_resultados, titulo_catalogo, cantidad_productos),
             beneficios(),
             ft.Container(padding=ft.Padding.only(bottom=20), content=pie_de_pagina(mostrar_informacion)),
         ],
